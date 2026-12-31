@@ -114,7 +114,4 @@ Free web services sleep when idle and take about a minute to wake, and have 512 
 
 Its an individual project and I commit the project on github
 
-## Acknowledgement
-
-Built with help from an AI coding assistant, as the course permits.
 
