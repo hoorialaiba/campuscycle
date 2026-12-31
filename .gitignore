@@ -1,0 +1,10 @@
+.env
+data/raw/
+knowledge/external/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+node_modules/
+dist/
+docs/STUDY_GUIDE.md
