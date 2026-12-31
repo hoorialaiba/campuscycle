@@ -18,8 +18,7 @@ A web application that shows how time, weather, holidays and season affect bicyc
 
 |Name|GitHub|Main areas|
 |-|-|-|
-|*add*|*add*|*add*|
-|*add*|*add*|*add*|
+|*Hooria Laiba*|*[add](https://github.com/hoorialaiba/campuscycle)*
 
 ## Technologies
 
