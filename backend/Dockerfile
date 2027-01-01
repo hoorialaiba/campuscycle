@@ -3,7 +3,6 @@ FROM python:3.13-slim
 ENV PYTHONUNBUFFERED=1 FASTEMBED_CACHE_PATH=/srv/models
 WORKDIR /srv
 COPY backend/requirements.txt .
-COPY data/raw/train.csv data/raw/train.csv
 COPY knowledge knowledge
 RUN pip install --no-cache-dir -r requirements.txt
 # Download the embedding model into the image; the app falls back to keyword search if this fails.
