@@ -1,10 +1,12 @@
 """FastAPI application. Run from the backend folder: uvicorn app.main:app --reload"""
 import datetime as dt
+import logging
 from contextlib import asynccontextmanager
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from . import analytics, config
@@ -17,20 +19,34 @@ state: dict = {}
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    df, cleaning_log = load()
-    state.update(df=df, log=cleaning_log, model=DemandModel(df),
-                 assistant=Assistant(df))
+    if config.DATA_PATH.exists():
+        df, cleaning_log = load()
+        state.update(df=df, log=cleaning_log, model=DemandModel(df),
+                     assistant=Assistant(df))
+    else:  # start anyway, so the file can be uploaded to the running service's volume
+        logging.warning("Dataset not found at %s. Upload train.csv, then restart.", config.DATA_PATH)
     yield
     state.clear()
 
 
 app = FastAPI(title="CampusCycle API", version="1.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def require_data(request: Request, call_next):
+    if not state and request.url.path.startswith("/api/") and request.url.path != "/api/health":
+        return JSONResponse({"detail": "Dataset not uploaded yet"}, status_code=503)
+    return await call_next(request)
+
+
 app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_methods=["GET", "POST"],
                    allow_headers=["*"])
 
 
 @app.get("/api/health")
 def health():
+    if not state:
+        return {"status": "waiting_for_data"}
     a = state["assistant"]
     return {"status": "ok", "rows": len(state["df"]), "embeddings": a.embedding_name, "llm": a.llm_name,
             "chunks": a.n_chunks}
