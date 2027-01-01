@@ -6,5 +6,7 @@ COPY . .
 RUN npm run build
 
 FROM nginx:alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# nginx fills ${PORT} and ${API_URL} into the template at start. The defaults suit docker compose.
+ENV PORT=80 API_URL=http://api:8000
+COPY nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
